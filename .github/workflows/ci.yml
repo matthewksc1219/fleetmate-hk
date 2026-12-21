@@ -1,0 +1,35 @@
+name: CI
+# Local file prepared for a future repository; not uploaded yet.
+# NOTE: never store APNs private keys or other long-lived production
+# certificates in Actions secrets. Use dedicated key management (HSM/KMS)
+# and short-lived OIDC credentials for deployment.
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Node tests (i18n, policies, command confirmation, export)
+        run: node tests/run-tests.js
+      - name: Secret scan (basic patterns)
+        run: |
+          if grep -RInE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})' \
+            --exclude-dir=.git --exclude=ci.yml . ; then
+            echo "Potential secret found" && exit 1
+          fi
+          echo "Secret scan clean"
+      - name: Overflow check (headless Chrome, 3 sizes)
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium-browser || command -v chromium)
+          for size in 390,844 820,1180 1280,800; do
+            title=$("$CHROME" --headless --disable-gpu --no-sandbox --window-size=$size \
+              --virtual-time-budget=3000 --dump-dom "file://$PWD/index.html#test-overflow" 2>/dev/null \
+              | grep -o '<title>[^<]*</title>' | head -1)
+            echo "$size $title"
+            echo "$title" | grep -q "OVERFLOW:NO" || exit 1
+          done
