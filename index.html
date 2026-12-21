@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-mode="general" data-font="normal" data-contrast="normal" data-motion="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智管通 FleetMate HK</title>
+<meta name="description" content="Android 與 iPad 統一裝置管理本地原型（示範模式，未連接真設備）">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip_to_content">跳到主要內容</a>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="40" height="40">
+      <div>
+        <h1 data-i18n="appName">智管通 FleetMate HK</h1>
+        <p data-i18n="appTagline">Android 與 iPad 統一裝置管理（本地原型）</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <label>
+        <select id="modeSelect" class="mode" aria-label="Mode">
+          <option value="general" data-i18n="mode_general">一般模式</option>
+          <option value="advanced" data-i18n="mode_advanced">進階模式</option>
+        </select>
+      </label>
+      <label><span data-i18n="lang_label">語言</span>
+        <select id="langSelect" class="lang" aria-label="Language">
+          <option value="zh-Hant">繁體中文</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+<div class="banner" role="note">
+  <div class="banner-inner">
+    <strong data-i18n="demoBanner">示範模式：未連接真設備，指令只入本機佇列，唔會真執行</strong>
+    <span data-i18n="demoBannerSub"></span>
+  </div>
+</div>
+<nav class="tabs" aria-label="Main">
+  <div class="tabs-inner" id="tabBar" role="tablist"></div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<footer>
+  <p data-i18n="privacy_note"></p>
+  <p><span data-i18n="footer_note"></span> · <span data-i18n="version_label">版本</span> <span id="verLabel">0.1.0</span></p>
+</footer>
+<div id="toastRoot" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<script src="assets/i18n.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
