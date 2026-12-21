@@ -97,3 +97,24 @@ html[data-motion="reduce"] *{transition:none !important;animation:none !importan
   .brand p{display:none}
   table{min-width:560px}
 }
+
+.bell{position:relative;min-height:44px;min-width:52px;border-radius:10px;border:2px solid transparent;background:var(--surface);cursor:pointer;font-size:1.1em}
+.bell-badge{position:absolute;top:-7px;right:-7px;background:var(--danger);color:#fff;border-radius:999px;min-width:24px;height:24px;line-height:24px;font-size:.72em;font-weight:800;padding:0 .25rem}
+details.group-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.4rem 1rem 1rem;margin:.8rem 0}
+details.group-box>summary{font-weight:800;font-size:1.08em;cursor:pointer;padding:.7rem 0;min-height:var(--tap)}
+.notif-item{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border-bottom:none}
+.progress{height:12px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent)}
+.label-card{border:3px dashed var(--text);border-radius:12px;padding:1.2rem;text-align:center;background:#fff;color:#000}
+.label-card .big{font-size:1.7em;font-weight:800}
+.timeline{list-style:none;padding:0;margin:0}
+.timeline li{padding:.55rem 0;border-bottom:1px solid var(--border)}
+.timeline time{color:var(--muted);font-size:.9em;display:block}
+input[type="text"],input[type="date"],input[type="number"]{min-height:var(--tap);border:2px solid var(--border);border-radius:12px;padding:.45rem .7rem;background:var(--surface);max-width:100%}
+@media print{
+  header.top,nav.tabs,.banner,footer,.btn-row,.top-controls{display:none !important}
+  body{background:#fff} main{padding:0}
+  .modal-back{position:static;background:none;padding:0}
+  .modal{box-shadow:none;max-width:100%}
+}

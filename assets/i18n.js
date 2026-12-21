@@ -393,6 +393,956 @@
       select_group_label: "Select group", close_label: "Close"
     }
   };
+
+  /* v0.2 strings merged into all three languages */
+  var EXTRA = {
+  "nav_ops": {
+    "zh-Hant": "借還・資產・排程",
+    "zh-Hans": "借还・资产・排程",
+    "en": "Loans · Assets · Schedules"
+  },
+  "nav_scenarios": {
+    "zh-Hant": "場景工具",
+    "zh-Hans": "场景工具",
+    "en": "Scenario Tools"
+  },
+  "nav_pilot": {
+    "zh-Hant": "真機試點準備",
+    "zh-Hans": "真机试点准备",
+    "en": "Real-Device Pilot"
+  },
+  "nav_notifications": {
+    "zh-Hant": "通知中心",
+    "zh-Hans": "通知中心",
+    "en": "Notifications"
+  },
+  "bell_label": {
+    "zh-Hant": "通知，{n} 項需要留意",
+    "zh-Hans": "通知，{n} 项需要留意",
+    "en": "Notifications, {n} items need attention"
+  },
+  "notif_title": {
+    "zh-Hant": "通知中心",
+    "zh-Hans": "通知中心",
+    "en": "Notification centre"
+  },
+  "notif_hint": {
+    "zh-Hant": "證書到期、失聯、唔合規、更新、借機逾期同保養到期會合併去重，只彈一次；隨時可以喺呢度重睇。",
+    "zh-Hans": "证书到期、失联、不合规、更新、借机逾期与保养到期会合并去重，只弹一次；随时可在此重看。",
+    "en": "Certificate expiry, offline, non-compliance, updates, overdue loans and warranty expiry are merged and de-duplicated, shown once, and can be reviewed here anytime."
+  },
+  "notif_empty": {
+    "zh-Hant": "暫時冇通知。",
+    "zh-Hans": "暂时没有通知。",
+    "en": "No notifications right now."
+  },
+  "notif_popup_title": {
+    "zh-Hant": "有 {n} 項需要留意",
+    "zh-Hans": "有 {n} 项需要留意",
+    "en": "{n} items need attention"
+  },
+  "notif_view": {
+    "zh-Hant": "睇通知中心",
+    "zh-Hans": "看通知中心",
+    "en": "View notifications"
+  },
+  "notif_snooze_today": {
+    "zh-Hant": "今日不再彈",
+    "zh-Hans": "今日不再弹",
+    "en": "Don't show again today"
+  },
+  "notif_quiet": {
+    "zh-Hant": "安靜時段（唔彈 pop-up）",
+    "zh-Hans": "安静时段（不弹 pop-up）",
+    "en": "Quiet hours (no pop-ups)"
+  },
+  "notif_quiet_start": {
+    "zh-Hant": "由（時）",
+    "zh-Hans": "由（时）",
+    "en": "From (hour)"
+  },
+  "notif_quiet_end": {
+    "zh-Hant": "至（時）",
+    "zh-Hans": "至（时）",
+    "en": "To (hour)"
+  },
+  "notif_low_stimulus": {
+    "zh-Hant": "低刺激模式：只顯示鈴鐺數字，唔彈 pop-up",
+    "zh-Hans": "低刺激模式：只显示铃铛数字，不弹 pop-up",
+    "en": "Low-stimulus mode: bell badge only, no pop-ups"
+  },
+  "notif_low_hint": {
+    "zh-Hant": "一般模式預設開啟，照顧 SEN 同長者管理員；可隨時關閉改用 pop-up。",
+    "zh-Hans": "一般模式预设开启，照顾 SEN 与长者管理员；可随时关闭改用 pop-up。",
+    "en": "On by default in General mode for SEN and older admins; switch off anytime to use pop-ups."
+  },
+  "notif_cert_expiring": {
+    "zh-Hant": "APNs 證書就快到期（剩 {n} 日）",
+    "zh-Hans": "APNs 证书快到期（剩 {n} 日）",
+    "en": "APNs certificate expiring ({n} days left)"
+  },
+  "notif_cert_expired": {
+    "zh-Hant": "APNs 證書已到期（{n} 日）",
+    "zh-Hans": "APNs 证书已到期（{n} 日）",
+    "en": "APNs certificate expired ({n} days ago)"
+  },
+  "notif_offline": {
+    "zh-Hant": "裝置失聯／離線",
+    "zh-Hans": "装置失联／离线",
+    "en": "Device offline / not seen"
+  },
+  "notif_noncompliant": {
+    "zh-Hant": "裝置唔合規",
+    "zh-Hans": "装置不合规",
+    "en": "Device non-compliant"
+  },
+  "notif_update": {
+    "zh-Hant": "系統版本較舊，建議更新",
+    "zh-Hans": "系统版本较旧，建议更新",
+    "en": "OS version is old — update recommended"
+  },
+  "notif_warranty_expired": {
+    "zh-Hant": "保養已到期",
+    "zh-Hans": "保养已到期",
+    "en": "Warranty expired"
+  },
+  "notif_warranty_expiring": {
+    "zh-Hant": "保養就快到期（90 日內）",
+    "zh-Hans": "保养快到期（90 日内）",
+    "en": "Warranty expiring within 90 days"
+  },
+  "notif_loan_overdue": {
+    "zh-Hant": "借機逾期未還",
+    "zh-Hans": "借机逾期未还",
+    "en": "Loan overdue"
+  },
+  "ops_title": {
+    "zh-Hant": "借還・資產・排程",
+    "zh-Hans": "借还・资产・排程",
+    "en": "Loans, assets & schedules"
+  },
+  "ops_hint": {
+    "zh-Hant": "日常營運三件事：借機還機、資產保養、排程自動化。全部本機示範資料。",
+    "zh-Hans": "日常营运三件事：借机还机、资产保养、排程自动化。全部本机示范资料。",
+    "en": "Three daily operations: loans, assets & warranty, schedules. All local demo data."
+  },
+  "loan_title": {
+    "zh-Hant": "借機／還機",
+    "zh-Hans": "借机／还机",
+    "en": "Borrow / return"
+  },
+  "loan_hint": {
+    "zh-Hant": "借出要填借用人同到期日；逾期會入通知中心。QR 掃碼喺示範版只係輸入裝置編號，相機掃碼要真機版先做，唔會扮掃到。",
+    "zh-Hans": "借出要填借用人与到期日；逾期会入通知中心。QR 扫码在示范版只是输入装置编号，相机扫码要真机版才做，不会假装扫到。",
+    "en": "Borrowing needs a borrower and due date; overdue loans appear in notifications. QR scanning in this demo is manual device-code entry only — camera scanning needs the real version."
+  },
+  "loan_device": {
+    "zh-Hant": "裝置",
+    "zh-Hans": "装置",
+    "en": "Device"
+  },
+  "loan_borrower": {
+    "zh-Hant": "借用人",
+    "zh-Hans": "借用人",
+    "en": "Borrower"
+  },
+  "loan_due": {
+    "zh-Hant": "到期日",
+    "zh-Hans": "到期日",
+    "en": "Due date"
+  },
+  "loan_borrow_btn": {
+    "zh-Hant": "借出（示範）",
+    "zh-Hans": "借出（示范）",
+    "en": "Borrow (demo)"
+  },
+  "loan_return_btn": {
+    "zh-Hant": "歸還",
+    "zh-Hans": "归还",
+    "en": "Return"
+  },
+  "loan_qr_label": {
+    "zh-Hant": "QR 示範輸入（打裝置編號，例如 d01）",
+    "zh-Hans": "QR 示范输入（打装置编号，例如 d01）",
+    "en": "QR demo entry (type a device code, e.g. d01)"
+  },
+  "loan_qr_btn": {
+    "zh-Hant": "用編號揀裝置",
+    "zh-Hans": "用编号选装置",
+    "en": "Select by code"
+  },
+  "loan_qr_note": {
+    "zh-Hant": "示範版唔會開相機、唔會要求相機權限；真掃碼要喺真機 App 先做。",
+    "zh-Hans": "示范版不会开相机、不会要求相机权限；真扫码要在真机 App 才做。",
+    "en": "The demo never opens the camera or asks for camera permission; real scanning belongs in the real app."
+  },
+  "loan_overdue_title": {
+    "zh-Hant": "逾期名單",
+    "zh-Hans": "逾期名单",
+    "en": "Overdue list"
+  },
+  "loan_overdue_none": {
+    "zh-Hant": "冇逾期，全部準時。",
+    "zh-Hans": "没有逾期，全部准时。",
+    "en": "Nothing overdue."
+  },
+  "loan_active": {
+    "zh-Hant": "借出中",
+    "zh-Hans": "借出中",
+    "en": "On loan"
+  },
+  "loan_returned": {
+    "zh-Hant": "已歸還",
+    "zh-Hans": "已归还",
+    "en": "Returned"
+  },
+  "loan_damage": {
+    "zh-Hant": "損壞回報（還機時填，可留空）",
+    "zh-Hans": "损坏回报（还机时填，可留空）",
+    "en": "Damage report (on return, optional)"
+  },
+  "loan_damage_label": {
+    "zh-Hant": "損壞紀錄",
+    "zh-Hans": "损坏纪录",
+    "en": "Damage record"
+  },
+  "loan_ok": {
+    "zh-Hant": "已記錄借出（示範）",
+    "zh-Hans": "已记录借出（示范）",
+    "en": "Loan recorded (demo)"
+  },
+  "loan_return_ok": {
+    "zh-Hant": "已記錄歸還（示範）",
+    "zh-Hans": "已记录归还（示范）",
+    "en": "Return recorded (demo)"
+  },
+  "loan_err_borrower": {
+    "zh-Hant": "請填借用人。",
+    "zh-Hans": "请填借用人。",
+    "en": "Please enter a borrower."
+  },
+  "loan_err_due": {
+    "zh-Hant": "請揀到期日。",
+    "zh-Hans": "请选到期日。",
+    "en": "Please pick a due date."
+  },
+  "loan_err_onloan": {
+    "zh-Hant": "呢部機已經借出緊，要先歸還。",
+    "zh-Hans": "这部机已借出，要先归还。",
+    "en": "This device is already on loan; return it first."
+  },
+  "loan_err_qr": {
+    "zh-Hant": "搵唔到呢個編號嘅裝置。",
+    "zh-Hans": "找不到这个编号的装置。",
+    "en": "No device with that code."
+  },
+  "asset_title": {
+    "zh-Hant": "資產同保養",
+    "zh-Hans": "资产与保养",
+    "en": "Assets & warranty"
+  },
+  "asset_hint": {
+    "zh-Hant": "購買、保養到期、維修紀錄、退役／轉贈；BYOD 私人機唔記錄購買資料。",
+    "zh-Hans": "购买、保养到期、维修纪录、退役／转赠；BYOD 私人机不记录购买资料。",
+    "en": "Purchase, warranty expiry, repair history, retirement/donation. BYOD personal devices record no purchase data."
+  },
+  "asset_purchase": {
+    "zh-Hant": "購買日期",
+    "zh-Hans": "购买日期",
+    "en": "Purchased"
+  },
+  "asset_warranty": {
+    "zh-Hant": "保養到期",
+    "zh-Hans": "保养到期",
+    "en": "Warranty until"
+  },
+  "asset_serial": {
+    "zh-Hant": "資產編號",
+    "zh-Hans": "资产编号",
+    "en": "Asset code"
+  },
+  "warranty_ok": {
+    "zh-Hant": "保養內",
+    "zh-Hans": "保养内",
+    "en": "In warranty"
+  },
+  "warranty_expiring": {
+    "zh-Hant": "就快到期",
+    "zh-Hans": "快到期",
+    "en": "Expiring soon"
+  },
+  "warranty_expired": {
+    "zh-Hant": "已過保養",
+    "zh-Hans": "已过保养",
+    "en": "Out of warranty"
+  },
+  "warranty_none": {
+    "zh-Hant": "唔適用（BYOD）",
+    "zh-Hans": "不适用（BYOD）",
+    "en": "N/A (BYOD)"
+  },
+  "repair_title": {
+    "zh-Hant": "維修紀錄",
+    "zh-Hans": "维修纪录",
+    "en": "Repair history"
+  },
+  "repair_battery": {
+    "zh-Hant": "電池更換",
+    "zh-Hans": "电池更换",
+    "en": "Battery replaced"
+  },
+  "repair_screen": {
+    "zh-Hant": "螢幕維修中",
+    "zh-Hans": "屏幕维修中",
+    "en": "Screen repair in progress"
+  },
+  "repair_done": {
+    "zh-Hant": "已完成",
+    "zh-Hans": "已完成",
+    "en": "Done"
+  },
+  "repair_in_progress": {
+    "zh-Hant": "進行中",
+    "zh-Hans": "进行中",
+    "en": "In progress"
+  },
+  "asset_retire_btn": {
+    "zh-Hant": "標記退役／轉贈（示範）",
+    "zh-Hans": "标记退役／转赠（示范）",
+    "en": "Mark retired / donated (demo)"
+  },
+  "asset_retired": {
+    "zh-Hant": "已退役／轉贈",
+    "zh-Hans": "已退役／转赠",
+    "en": "Retired / donated"
+  },
+  "asset_retire_ok": {
+    "zh-Hant": "已標記退役（示範，唔會真清除資料）",
+    "zh-Hans": "已标记退役（示范，不会真清除资料）",
+    "en": "Marked retired (demo; no data is really wiped)"
+  },
+  "label_title": {
+    "zh-Hant": "裝置標籤（列印檢視）",
+    "zh-Hans": "装置标签（列印检视）",
+    "en": "Device label (print view)"
+  },
+  "label_btn": {
+    "zh-Hant": "睇標籤",
+    "zh-Hans": "看标签",
+    "en": "View label"
+  },
+  "label_print": {
+    "zh-Hant": "列印呢張標籤",
+    "zh-Hans": "列印这张标签",
+    "en": "Print this label"
+  },
+  "label_note": {
+    "zh-Hant": "標籤只顯示裝置名同資產編號，唔印學生／員工個人資料。",
+    "zh-Hans": "标签只显示装置名与资产编号，不印学生／员工个人资料。",
+    "en": "Labels show only the device name and asset code — never student/staff personal data."
+  },
+  "sched_title": {
+    "zh-Hant": "排程自動化",
+    "zh-Hans": "排程自动化",
+    "en": "Schedules"
+  },
+  "sched_hint": {
+    "zh-Hant": "考試／課堂跟時間表自動開關、更新只喺夜間窗口。示範版只記錄排程，唔會真執行。",
+    "zh-Hans": "考试／课堂跟时间表自动开关、更新只在夜间窗口。示范版只记录排程，不会真执行。",
+    "en": "Exam/classroom modes follow the timetable; updates only in the night window. The demo records schedules only."
+  },
+  "sch_exam": {
+    "zh-Hant": "考試模式（上課日朝早）",
+    "zh-Hans": "考试模式（上课日早上）",
+    "en": "Exam mode (school mornings)"
+  },
+  "sch_classroom": {
+    "zh-Hant": "課堂模式（上課時間）",
+    "zh-Hans": "课堂模式（上课时间）",
+    "en": "Classroom mode (school hours)"
+  },
+  "sch_update_night": {
+    "zh-Hant": "系統更新夜間窗口",
+    "zh-Hans": "系统更新夜间窗口",
+    "en": "OS update night window"
+  },
+  "sch_worship": {
+    "zh-Hant": "崇拜投影模式（星期日朝早）",
+    "zh-Hans": "崇拜投影模式（星期日早上）",
+    "en": "Worship projection (Sunday morning)"
+  },
+  "sched_days": {
+    "zh-Hant": "日子",
+    "zh-Hans": "日子",
+    "en": "Days"
+  },
+  "sched_time": {
+    "zh-Hant": "時間",
+    "zh-Hans": "时间",
+    "en": "Time"
+  },
+  "sched_active_now": {
+    "zh-Hant": "而家生效中（按本機時間示範）",
+    "zh-Hans": "现在生效中（按本机时间示范）",
+    "en": "Active now (by local time, demo)"
+  },
+  "sched_inactive": {
+    "zh-Hant": "而家未生效",
+    "zh-Hans": "现在未生效",
+    "en": "Not active now"
+  },
+  "day_0": {
+    "zh-Hant": "日",
+    "zh-Hans": "日",
+    "en": "Sun"
+  },
+  "day_1": {
+    "zh-Hant": "一",
+    "zh-Hans": "一",
+    "en": "Mon"
+  },
+  "day_2": {
+    "zh-Hant": "二",
+    "zh-Hans": "二",
+    "en": "Tue"
+  },
+  "day_3": {
+    "zh-Hant": "三",
+    "zh-Hans": "三",
+    "en": "Wed"
+  },
+  "day_4": {
+    "zh-Hant": "四",
+    "zh-Hans": "四",
+    "en": "Thu"
+  },
+  "day_5": {
+    "zh-Hant": "五",
+    "zh-Hans": "五",
+    "en": "Fri"
+  },
+  "day_6": {
+    "zh-Hant": "六",
+    "zh-Hans": "六",
+    "en": "Sat"
+  },
+  "policy_preview_title": {
+    "zh-Hant": "套用前預覽",
+    "zh-Hans": "套用前预览",
+    "en": "Preview before applying"
+  },
+  "policy_preview_affected": {
+    "zh-Hant": "受影響裝置：{n} 部",
+    "zh-Hans": "受影响装置：{n} 部",
+    "en": "Affected devices: {n}"
+  },
+  "policy_preview_conflicts": {
+    "zh-Hant": "衝突／提醒",
+    "zh-Hans": "冲突／提醒",
+    "en": "Conflicts / warnings"
+  },
+  "policy_preview_none": {
+    "zh-Hant": "冇衝突，可以套用。",
+    "zh-Hans": "没有冲突，可以套用。",
+    "en": "No conflicts — safe to apply."
+  },
+  "policy_preview_confirm": {
+    "zh-Hant": "確認套用（入本機佇列）",
+    "zh-Hans": "确认套用（入本机队列）",
+    "en": "Confirm apply (local queue)"
+  },
+  "policy_preview_blocking": {
+    "zh-Hant": "有 {n} 項衝突要先處理，唔建議直接套用。",
+    "zh-Hans": "有 {n} 项冲突要先处理，不建议直接套用。",
+    "en": "{n} conflicts need attention first; applying directly is not recommended."
+  },
+  "conflict_platform_unsupported": {
+    "zh-Hant": "平台唔支援呢個政策",
+    "zh-Hans": "平台不支持这个政策",
+    "en": "Platform does not support this policy"
+  },
+  "conflict_needs_supervised": {
+    "zh-Hant": "需要 supervised 先做到",
+    "zh-Hans": "需要 supervised 才做到",
+    "en": "Requires supervised device"
+  },
+  "conflict_byod_not_device_owner": {
+    "zh-Hant": "BYOD 唔可以做 Device Owner 政策",
+    "zh-Hans": "BYOD 不可做 Device Owner 政策",
+    "en": "BYOD cannot take a Device Owner policy"
+  },
+  "conflict_not_byod": {
+    "zh-Hant": "呢個政策只啱 BYOD 工作設定檔",
+    "zh-Hans": "这个政策只适合 BYOD 工作设定档",
+    "en": "This policy is for BYOD work profiles only"
+  },
+  "conflict_device_offline": {
+    "zh-Hant": "裝置離線，上線先收到",
+    "zh-Hans": "装置离线，上线才收到",
+    "en": "Device offline — applies when back online"
+  },
+  "conflict_replaces_existing": {
+    "zh-Hant": "會取代群組現有政策",
+    "zh-Hans": "会取代群组现有政策",
+    "en": "Replaces the group's current policy"
+  },
+  "detail_btn": {
+    "zh-Hant": "詳情",
+    "zh-Hans": "详情",
+    "en": "Details"
+  },
+  "detail_title": {
+    "zh-Hant": "裝置詳情",
+    "zh-Hans": "装置详情",
+    "en": "Device details"
+  },
+  "timeline_title": {
+    "zh-Hant": "時間線（註冊／政策／指令／借還／維修）",
+    "zh-Hans": "时间线（注册／政策／指令／借还／维修）",
+    "en": "Timeline (enrolment / policy / commands / loans / repairs)"
+  },
+  "tl_enroll_ade": {
+    "zh-Hant": "經 Automated Device Enrollment 註冊（示範）",
+    "zh-Hans": "经 Automated Device Enrollment 注册（示范）",
+    "en": "Enrolled via Automated Device Enrollment (demo)"
+  },
+  "tl_policy_classroom": {
+    "zh-Hant": "套用課堂模式（示範）",
+    "zh-Hans": "套用课堂模式（示范）",
+    "en": "Classroom mode applied (demo)"
+  },
+  "tl_loan_out": {
+    "zh-Hant": "借出（示範）",
+    "zh-Hans": "借出（示范）",
+    "en": "Loaned out (demo)"
+  },
+  "tl_loan_back": {
+    "zh-Hant": "歸還（示範）",
+    "zh-Hans": "归还（示范）",
+    "en": "Returned (demo)"
+  },
+  "tl_kind_enroll": {
+    "zh-Hant": "註冊",
+    "zh-Hans": "注册",
+    "en": "Enrolment"
+  },
+  "tl_kind_policy": {
+    "zh-Hant": "政策",
+    "zh-Hans": "政策",
+    "en": "Policy"
+  },
+  "tl_kind_command": {
+    "zh-Hant": "指令",
+    "zh-Hans": "指令",
+    "en": "Command"
+  },
+  "tl_kind_loan": {
+    "zh-Hant": "借還",
+    "zh-Hans": "借还",
+    "en": "Loan"
+  },
+  "tl_kind_repair": {
+    "zh-Hant": "維修",
+    "zh-Hans": "维修",
+    "en": "Repair"
+  },
+  "report_center_title": {
+    "zh-Hant": "報表中心",
+    "zh-Hans": "报表中心",
+    "en": "Report centre"
+  },
+  "report_onepage": {
+    "zh-Hant": "主管一頁紙（列印檢視）",
+    "zh-Hans": "主管一页纸（列印检视）",
+    "en": "Manager one-pager (print view)"
+  },
+  "report_print": {
+    "zh-Hant": "列印一頁紙",
+    "zh-Hans": "列印一页纸",
+    "en": "Print one-pager"
+  },
+  "report_compliance_rate": {
+    "zh-Hant": "合規率",
+    "zh-Hans": "合规率",
+    "en": "Compliance rate"
+  },
+  "report_offline": {
+    "zh-Hant": "離線／失聯",
+    "zh-Hans": "离线／失联",
+    "en": "Offline / not seen"
+  },
+  "report_on_loan": {
+    "zh-Hant": "借出中",
+    "zh-Hans": "借出中",
+    "en": "On loan"
+  },
+  "report_overdue": {
+    "zh-Hant": "逾期未還",
+    "zh-Hans": "逾期未还",
+    "en": "Overdue loans"
+  },
+  "report_app_licenses": {
+    "zh-Hant": "App 授權用量",
+    "zh-Hans": "App 授权用量",
+    "en": "App licence usage"
+  },
+  "report_seats": {
+    "zh-Hant": "已用 {u} / {s} 個授權（{p}%）",
+    "zh-Hans": "已用 {u} / {s} 个授权（{p}%）",
+    "en": "{u} / {s} licences used ({p}%)"
+  },
+  "report_csv_summary": {
+    "zh-Hant": "匯出摘要 CSV",
+    "zh-Hans": "汇出摘要 CSV",
+    "en": "Export summary CSV"
+  },
+  "scen_title": {
+    "zh-Hant": "四場景工具",
+    "zh-Hans": "四场景工具",
+    "en": "Scenario tools"
+  },
+  "scen_hint": {
+    "zh-Hant": "每個場景一組工具，全部示範設定；真套用要真機接入後先做到。",
+    "zh-Hans": "每个场景一组工具，全部示范设定；真套用要真机接入后才做到。",
+    "en": "One toolset per scenario, all demo settings; real application needs real-device enrolment."
+  },
+  "school_shared": {
+    "zh-Hant": "Shared iPad 用戶",
+    "zh-Hans": "Shared iPad 用户",
+    "en": "Shared iPad users"
+  },
+  "school_shared_desc": {
+    "zh-Hant": "共用 iPad 每個學生自己登入、自己檔案，落堂自動登出。示範用戶：學生 A／B／C（唔用真實學生資料）。",
+    "zh-Hans": "共用 iPad 每个学生自己登入、自己档案，下课自动登出。示范用户：学生 A／B／C（不用真实学生资料）。",
+    "en": "Each student signs in with their own files on shared iPads and signs out after class. Demo users: Student A/B/C (no real student data)."
+  },
+  "school_webfilter": {
+    "zh-Hant": "網站分類過濾",
+    "zh-Hans": "网站分类过滤",
+    "en": "Web category filtering"
+  },
+  "school_webfilter_desc": {
+    "zh-Hant": "封鎖遊戲、社交、賭博分類；學習網站白名單。真過濾要 supervised 內容過濾或 DNS 服務。",
+    "zh-Hans": "封锁游戏、社交、赌博分类；学习网站白名单。真过滤要 supervised 内容过滤或 DNS 服务。",
+    "en": "Block games, social and gambling categories; allowlist learning sites. Real filtering needs supervised content filtering or a DNS service."
+  },
+  "school_screentime": {
+    "zh-Hant": "螢幕使用時間",
+    "zh-Hans": "屏幕使用时间",
+    "en": "Screen time"
+  },
+  "school_screentime_desc": {
+    "zh-Hant": "上課時段只開學習 App；休息時間放寬。唔記錄學生睇過乜內容。",
+    "zh-Hans": "上课时段只开学习 App；休息时间放宽。不记录学生看过什么内容。",
+    "en": "Learning apps only in class; relaxed at break. What students view is never recorded."
+  },
+  "school_parent_sheet": {
+    "zh-Hant": "家長私隱一頁紙",
+    "zh-Hans": "家长私隐一页纸",
+    "en": "Parent privacy one-pager"
+  },
+  "school_parent_desc": {
+    "zh-Hant": "自動生成俾家長睇：學校管到乜、管唔到乜、位置點處理、查詢方法。",
+    "zh-Hans": "自动生成给家长看：学校管到什么、管不到什么、位置如何处理、查询方法。",
+    "en": "Auto-generated for parents: what the school can and cannot manage, how location is handled, and how to ask questions."
+  },
+  "school_parent_body": {
+    "zh-Hant": "學校只管理學習 App 同課堂設定；唔睇相片、訊息、瀏覽紀錄；唔持續追蹤位置，只喺遺失模式先定位並明示；家長可向校務處查詢管理範圍。",
+    "zh-Hans": "学校只管理学习 App 与课堂设定；不看相片、讯息、浏览纪录；不持续追踪位置，只在遗失模式才定位并明示；家长可向校务处查询管理范围。",
+    "en": "The school manages learning apps and classroom settings only; it never views photos, messages or browsing history; location is never tracked continuously and is used only in Lost Mode, shown on the device; parents may ask the school office about the management scope."
+  },
+  "company_templates": {
+    "zh-Hant": "Wi-Fi／VPN／電郵／證書派送範本",
+    "zh-Hans": "Wi-Fi／VPN／电邮／证书派送范本",
+    "en": "Wi-Fi / VPN / email / certificate templates"
+  },
+  "company_templates_desc": {
+    "zh-Hant": "一鍵派送機構 Wi-Fi（證書驗證）、VPN、公司電郵同用戶證書，密碼唔經人手。真派送要 MDM 後端同證書服務（SCEP/ACME）。",
+    "zh-Hans": "一键派送机构 Wi-Fi（证书验证）、VPN、公司电邮与用户证书，密码不经人手。真派送要 MDM 后端与证书服务（SCEP/ACME）。",
+    "en": "One-tap delivery of organisation Wi-Fi (certificate auth), VPN, work email and user certificates — no passwords handled by people. Real delivery needs an MDM backend and certificate service (SCEP/ACME)."
+  },
+  "company_offboard": {
+    "zh-Hant": "離職回收清單",
+    "zh-Hans": "离职回收清单",
+    "en": "Offboarding checklist"
+  },
+  "company_offboard_desc": {
+    "zh-Hant": "收回機構機、只清 BYOD 工作區、撤銷 VPN／電郵權限、確認審計紀錄。逐項剔，唔漏。",
+    "zh-Hans": "收回机构机、只清 BYOD 工作区、撤销 VPN／电邮权限、确认审计纪录。逐项剔，不漏。",
+    "en": "Collect organisation devices, wipe only the BYOD work profile, revoke VPN/email access, confirm audit records. Tick each item, miss none."
+  },
+  "offboard_1": {
+    "zh-Hant": "收回機構裝置同配件",
+    "zh-Hans": "收回机构装置与配件",
+    "en": "Collect organisation device and accessories"
+  },
+  "offboard_2": {
+    "zh-Hant": "BYOD 只清除工作區（唔掂私人資料）",
+    "zh-Hans": "BYOD 只清除工作区（不碰私人资料）",
+    "en": "Wipe BYOD work profile only (personal data untouched)"
+  },
+  "offboard_3": {
+    "zh-Hant": "撤銷 VPN、電郵、Wi-Fi 證書",
+    "zh-Hans": "撤销 VPN、电邮、Wi-Fi 证书",
+    "en": "Revoke VPN, email and Wi-Fi certificates"
+  },
+  "offboard_4": {
+    "zh-Hant": "確認審計紀錄完整",
+    "zh-Hans": "确认审计纪录完整",
+    "en": "Confirm audit records are complete"
+  },
+  "company_byod_dash": {
+    "zh-Hant": "BYOD 私隱儀表板",
+    "zh-Hans": "BYOD 私隐仪表板",
+    "en": "BYOD privacy dashboard"
+  },
+  "company_byod_desc": {
+    "zh-Hant": "員工一眼睇到公司睇到乜（工作 App 版本、合規狀態）、睇唔到乜（相片、訊息、位置、瀏覽紀錄）。",
+    "zh-Hans": "员工一眼看到公司看得到什么（工作 App 版本、合规状态）、看不到什么（相片、讯息、位置、浏览纪录）。",
+    "en": "Employees see at a glance what the company can see (work app versions, compliance) and cannot see (photos, messages, location, browsing history)."
+  },
+  "ngo_worship": {
+    "zh-Hant": "崇拜投影模式",
+    "zh-Hans": "崇拜投影模式",
+    "en": "Worship projection mode"
+  },
+  "ngo_worship_desc": {
+    "zh-Hant": "星期日朝早自動鎖定投影／歌詞 App、關通知、唔俾彈更新；崇拜完自動解除（見排程）。",
+    "zh-Hans": "星期日早上自动锁定投影／歌词 App、关通知、不弹更新；崇拜完自动解除（见排程）。",
+    "en": "Sunday mornings auto-lock to projection/lyrics apps, silence notifications and updates; auto-release after the service (see Schedules)."
+  },
+  "ngo_kiosk_sched": {
+    "zh-Hant": "Kiosk 內容排程",
+    "zh-Hans": "Kiosk 内容排程",
+    "en": "Kiosk content schedule"
+  },
+  "ngo_kiosk_desc": {
+    "zh-Hant": "接待螢幕按時段播唔同內容：平日活動資訊、星期日崇拜時間、特別聚會海報。",
+    "zh-Hans": "接待屏幕按时段播不同内容：平日活动资讯、星期日崇拜时间、特别聚会海报。",
+    "en": "Reception screens show different content by time: weekday activities, Sunday service times, special event posters."
+  },
+  "ngo_handover": {
+    "zh-Hant": "義工交接",
+    "zh-Hans": "义工交接",
+    "en": "Volunteer handover"
+  },
+  "ngo_handover_desc": {
+    "zh-Hant": "義工離隊即回收權限、裝置交俾下一位前清除上一位資料、交接清單逐項確認。",
+    "zh-Hans": "义工离队即回收权限、装置交给下一位前清除上一位资料、交接清单逐项确认。",
+    "en": "Access revoked when volunteers leave; device data cleared before handover; checklist confirmed item by item."
+  },
+  "saas_wizard": {
+    "zh-Hant": "租戶開通精靈",
+    "zh-Hans": "租户开通精灵",
+    "en": "Tenant provisioning wizard"
+  },
+  "saas_wizard_desc": {
+    "zh-Hant": "開新機構租戶：揀場景範本、定配額、開管理員、派註冊指引。示範流程，唔會真開戶。",
+    "zh-Hans": "开新机构租户：选场景范本、定配额、开管理员、派注册指引。示范流程，不会真开户。",
+    "en": "Provision a new organisation tenant: pick a scenario pack, set quota, create admins, send enrolment guide. Demo flow — no real account is created."
+  },
+  "saas_quota": {
+    "zh-Hant": "配額用量",
+    "zh-Hans": "配额用量",
+    "en": "Quota usage"
+  },
+  "saas_support": {
+    "zh-Hant": "支援限時授權",
+    "zh-Hans": "支援限时授权",
+    "en": "Time-limited support access"
+  },
+  "saas_support_desc": {
+    "zh-Hant": "支援人員要入租戶視圖，必須經租戶管理員批准、限時（例如 2 小時）、全程留審計；唔批准就入唔到。",
+    "zh-Hans": "支援人员要入租户视图，必须经租户管理员批准、限时（例如 2 小时）、全程留审计；不批准就进不到。",
+    "en": "Support staff entering a tenant view need tenant-admin approval, a time limit (e.g. 2 hours) and full audit; without approval there is no access."
+  },
+  "support_request_btn": {
+    "zh-Hant": "申請支援授權（示範）",
+    "zh-Hans": "申请支援授权（示范）",
+    "en": "Request support access (demo)"
+  },
+  "support_approve_btn": {
+    "zh-Hant": "批准 2 小時（示範）",
+    "zh-Hans": "批准 2 小时（示范）",
+    "en": "Approve 2 hours (demo)"
+  },
+  "support_pending": {
+    "zh-Hant": "待租戶管理員批准",
+    "zh-Hans": "待租户管理员批准",
+    "en": "Awaiting tenant admin approval"
+  },
+  "support_approved": {
+    "zh-Hant": "已批准（示範，2 小時後自動失效）",
+    "zh-Hans": "已批准（示范，2 小时后自动失效）",
+    "en": "Approved (demo, expires automatically in 2 hours)"
+  },
+  "support_none": {
+    "zh-Hant": "暫時冇支援申請。",
+    "zh-Hans": "暂时没有支援申请。",
+    "en": "No support requests."
+  },
+  "tenant_school": {
+    "zh-Hant": "示範學校租戶",
+    "zh-Hans": "示范学校租户",
+    "en": "Demo school tenant"
+  },
+  "tenant_ngo": {
+    "zh-Hant": "示範 NGO 租戶",
+    "zh-Hans": "示范 NGO 租户",
+    "en": "Demo NGO tenant"
+  },
+  "plan_standard": {
+    "zh-Hant": "標準計劃",
+    "zh-Hans": "标准计划",
+    "en": "Standard plan"
+  },
+  "plan_education": {
+    "zh-Hant": "教育計劃",
+    "zh-Hans": "教育计划",
+    "en": "Education plan"
+  },
+  "plan_community": {
+    "zh-Hant": "社區計劃",
+    "zh-Hans": "社区计划",
+    "en": "Community plan"
+  },
+  "pilot_title": {
+    "zh-Hant": "真機試點準備（未完成，誠實清單）",
+    "zh-Hans": "真机试点准备（未完成，诚实清单）",
+    "en": "Real-device pilot readiness (not done — honest checklist)"
+  },
+  "pilot_hint": {
+    "zh-Hant": "以下功能要真機接入先做到，而家全部未完成。逐項寫明需要邊個帳戶／證書／後端，唔會扮已完成。",
+    "zh-Hans": "以下功能要真机接入才做到，现在全部未完成。逐项写明需要哪个帐户／证书／后端，不会假装已完成。",
+    "en": "The features below need real-device enrolment and are all not done yet. Each item states the account/certificate/backend required."
+  },
+  "pilot_status_pending": {
+    "zh-Hant": "未開始（等申請）",
+    "zh-Hans": "未开始（等申请）",
+    "en": "Not started (awaiting applications)"
+  },
+  "pilot_sso": {
+    "zh-Hant": "SSO／目錄同步（Google／Microsoft）",
+    "zh-Hans": "SSO／目录同步（Google／Microsoft）",
+    "en": "SSO / directory sync (Google / Microsoft)"
+  },
+  "pilot_sso_need": {
+    "zh-Hant": "需要：機構 Google Workspace／Microsoft 365 管理員授權 OAuth、後端伺服器保管 token。",
+    "zh-Hans": "需要：机构 Google Workspace／Microsoft 365 管理员授权 OAuth、后端服务器保管 token。",
+    "en": "Needs: organisation Google Workspace / Microsoft 365 admin OAuth consent, backend server to hold tokens."
+  },
+  "pilot_silent": {
+    "zh-Hant": "App 靜默安裝",
+    "zh-Hans": "App 静默安装",
+    "en": "Silent app installation"
+  },
+  "pilot_silent_need": {
+    "zh-Hant": "需要：Apple Business／School Manager VPP 授權或 Managed Google Play、supervised／Device Owner 裝置、MDM 後端。",
+    "zh-Hans": "需要：Apple Business／School Manager VPP 授权或 Managed Google Play、supervised／Device Owner 装置、MDM 后端。",
+    "en": "Needs: Apple Business/School Manager VPP licences or Managed Google Play, supervised/Device Owner devices, MDM backend."
+  },
+  "pilot_osupdate": {
+    "zh-Hant": "OS 強制更新",
+    "zh-Hans": "OS 强制更新",
+    "en": "Enforced OS updates"
+  },
+  "pilot_osupdate_need": {
+    "zh-Hant": "需要：APNs 證書同 NanoMDM 後端（Apple）、Android Enterprise 批准（Android）、真機試點驗證。",
+    "zh-Hans": "需要：APNs 证书与 NanoMDM 后端（Apple）、Android Enterprise 批准（Android）、真机试点验证。",
+    "en": "Needs: APNs certificate and NanoMDM backend (Apple), Android Enterprise approval (Android), real-device pilot verification."
+  },
+  "pilot_lost": {
+    "zh-Hant": "遺失模式定位",
+    "zh-Hans": "遗失模式定位",
+    "en": "Lost Mode location"
+  },
+  "pilot_lost_need": {
+    "zh-Hant": "需要：supervised iPad／Device Owner Android、MDM 後端；只喺遺失模式開，裝置上明示，唔持續追蹤。",
+    "zh-Hans": "需要：supervised iPad／Device Owner Android、MDM 后端；只在遗失模式开，装置上明示，不持续追踪。",
+    "en": "Needs: supervised iPad / Device Owner Android, MDM backend; Lost Mode only, shown on device, never continuous tracking."
+  },
+  "pilot_battery": {
+    "zh-Hant": "電池健康回報",
+    "zh-Hans": "电池健康回报",
+    "en": "Battery health reporting"
+  },
+  "pilot_battery_need": {
+    "zh-Hant": "需要：真機 MDM 回報（Apple 裝置資訊／Android Management API）、後端儲存同告警。",
+    "zh-Hans": "需要：真机 MDM 回报（Apple 装置资讯／Android Management API）、后端储存与告警。",
+    "en": "Needs: real MDM device reporting (Apple device info / Android Management API), backend storage and alerting."
+  },
+  "pilot_backup": {
+    "zh-Hant": "伺服器備份還原演練",
+    "zh-Hans": "服务器备份还原演练",
+    "en": "Server backup & restore drill"
+  },
+  "pilot_backup_need": {
+    "zh-Hant": "需要：後端部署、加密備份儲存、還原演練環境；證書私鑰要用專用密鑰管理，唔入 GitHub。",
+    "zh-Hans": "需要：后端部署、加密备份储存、还原演练环境；证书私钥要用专用密钥管理，不入 GitHub。",
+    "en": "Needs: backend deployment, encrypted backup storage, restore-drill environment; certificate private keys in dedicated key management, never in GitHub."
+  },
+  "never_title": {
+    "zh-Hant": "我哋唔會做嘅功能",
+    "zh-Hans": "我们不会做的功能",
+    "en": "Features we will never build"
+  },
+  "never_body": {
+    "zh-Hant": "唔偷睇訊息相片、唔持續追蹤位置、唔做鍵盤紀錄。私隱界線係賣點，唔係缺點。",
+    "zh-Hans": "不偷看讯息相片、不持续追踪位置、不做键盘纪录。私隐界线是卖点，不是缺点。",
+    "en": "No reading messages or photos, no continuous location tracking, no keylogging. The privacy boundary is a feature, not a gap."
+  },
+  "act_borrow": {
+    "zh-Hant": "借出裝置",
+    "zh-Hans": "借出装置",
+    "en": "Borrow device"
+  },
+  "act_return": {
+    "zh-Hant": "歸還裝置",
+    "zh-Hans": "归还装置",
+    "en": "Return device"
+  },
+  "act_retire": {
+    "zh-Hant": "標記退役",
+    "zh-Hans": "标记退役",
+    "en": "Mark retired"
+  },
+  "act_schedule_toggle": {
+    "zh-Hant": "開關排程",
+    "zh-Hans": "开关排程",
+    "en": "Toggle schedule"
+  },
+  "act_support_request": {
+    "zh-Hant": "申請支援授權",
+    "zh-Hans": "申请支援授权",
+    "en": "Request support access"
+  },
+  "act_support_approve": {
+    "zh-Hant": "批准支援授權",
+    "zh-Hans": "批准支援授权",
+    "en": "Approve support access"
+  },
+  "quick_ops": {
+    "zh-Hant": "借機／還機",
+    "zh-Hans": "借机／还机",
+    "en": "Borrow / return"
+  },
+  "quick_scenarios": {
+    "zh-Hant": "場景工具",
+    "zh-Hans": "场景工具",
+    "en": "Scenario tools"
+  },
+  "quick_pilot": {
+    "zh-Hant": "真機試點準備",
+    "zh-Hans": "真机试点准备",
+    "en": "Pilot readiness"
+  },
+  "close_btn": {
+    "zh-Hant": "關閉",
+    "zh-Hans": "关闭",
+    "en": "Close"
+  }
+};
+  Object.keys(EXTRA).forEach(function (k) { ["zh-Hant","zh-Hans","en"].forEach(function (l) { STRINGS[l][k] = EXTRA[k][l]; }); });
   function t(lang, key, params) {
     var dict = STRINGS[lang] || STRINGS["zh-Hant"];
     var s = dict[key] != null ? dict[key] : (STRINGS["zh-Hant"][key] != null ? STRINGS["zh-Hant"][key] : key);

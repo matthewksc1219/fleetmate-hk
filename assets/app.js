@@ -3,7 +3,7 @@
   "use strict";
   var I = window.FleetI18n, C = window.FleetCore;
   var LS_KEY = "fleetmate-hk-v1", PREF_KEY = "fleetmate-hk-prefs-v1";
-  var VIEWS = ["dashboard", "devices", "groups", "policies", "apps", "enroll", "compliance", "commands", "audit", "reports"];
+  var VIEWS = ["dashboard", "devices", "ops", "groups", "policies", "apps", "scenarios", "enroll", "compliance", "commands", "audit", "reports", "pilot", "notifications"];
   var ADV_VIEWS = { compliance: 1, audit: 1 };
   var prefs = loadPrefs();
   var state = loadState();
@@ -20,15 +20,27 @@
         contrast: p.contrast === "high" ? "high" : "normal",
         motion: p.motion === "reduce" ? "reduce" : "normal",
         location: false,
+        notifLow: p.notifLow !== false,
+        quietStart: typeof p.quietStart === "number" ? p.quietStart : 22,
+        quietEnd: typeof p.quietEnd === "number" ? p.quietEnd : 7,
+        snoozeDate: typeof p.snoozeDate === "string" ? p.snoozeDate : "",
         scenario: ["all","school","company","ngo","saas"].indexOf(p.scenario) !== -1 ? p.scenario : "all"
       };
-    } catch (e) { return { lang: "zh-Hant", mode: "general", font: "normal", contrast: "normal", motion: "normal", location: false, scenario: "all" }; }
+    } catch (e) { return { lang: "zh-Hant", mode: "general", font: "normal", contrast: "normal", motion: "normal", location: false, notifLow: true, quietStart: 22, quietEnd: 7, snoozeDate: "", scenario: "all" }; }
   }
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function loadState() {
     try {
       var raw = localStorage.getItem(LS_KEY);
-      if (raw) { var s = C.parseImport(raw); if (s) return s; }
+      if (raw) { var s = C.parseImport(raw); if (s) {
+        var fresh = C.demoData();
+        ["loans","repairs","schedules","supportAccess","timeline","tenants"].forEach(function (k) {
+          if (!s[k] || !s[k].length) s[k] = fresh[k];
+        });
+        s.devices.forEach(function (d) { if (!d.asset) { var f = fresh.devices.find(function (x) { return x.id === d.id; }); d.asset = f ? f.asset : { purchase: "", warranty: "", serial: "", retired: false }; } });
+        s.apps.forEach(function (a) { if (typeof a.seats !== "number") { var f = fresh.apps.find(function (x) { return x.id === a.id; }); a.seats = f ? f.seats : 0; a.used = f ? f.used : 0; } });
+        return s;
+      } }
     } catch (e) {}
     return C.demoData();
   }
@@ -114,6 +126,8 @@
       '<button class="btn" data-go="devices">' + esc(t("quick_devices")) + "</button>" +
       '<button class="btn secondary" data-go="enroll">' + esc(t("quick_enroll")) + "</button>" +
       '<button class="btn secondary adv-only" data-go="compliance">' + esc(t("quick_compliance")) + "</button>" +
+      '<button class="btn secondary" data-go="ops">' + esc(t("quick_ops")) + "</button>" +
+      '<button class="btn secondary" data-go="scenarios">' + esc(t("quick_scenarios")) + "</button>" +
       '<button class="btn secondary" data-go="reports">' + esc(t("quick_reports")) + "</button></div>" +
       '<div class="cards"><div class="card"><h3>' + esc(t("dash_attention_title")) + "</h3>" +
       (att.length ? "<ul>" + att.map(function (d) { return "<li><strong>" + esc(d.name) + "</strong> · " + esc(t("compliance_" + d.compliance)) + " · " + esc(d.battery) + "% · " + esc(lastSeen(d)) + "</li>"; }).join("") + "</ul>"
@@ -145,6 +159,7 @@
         "<td>" + statusBadge(d) + "</td><td>" + complianceBadge(d) + "</td>" +
         "<td>" + esc(groupName(d.groupId)) + "</td><td>" + esc(owner) + "</td><td>" + esc(lastSeen(d)) + "</td>" +
         '<td><div class="btn-row" style="margin:0">' +
+        '<button class="btn small secondary" data-detail="' + d.id + '">' + esc(t("detail_btn")) + "</button>" +
         C.COMMANDS.map(function (cmd) {
           return '<button class="btn small ' + (C.isDangerous(cmd) ? "danger" : "secondary") + '" data-cmd="' + cmd + '" data-device="' + d.id + '">' + esc(t("cmd_" + cmd)) + "</button>";
         }).join("") + "</div></td></tr>";
@@ -277,7 +292,19 @@
   }
 
   function viewReports() {
-    return "<h2>" + esc(t("reports_title")) + "</h2>" +
+    var r = C.reportSummary(state);
+    var centre = "<h3>" + esc(t("report_center_title")) + '</h3><div class="cards">' +
+      [["report_compliance_rate", r.complianceRate + "%"], ["report_offline", r.offline],
+       ["report_on_loan", r.onLoan], ["report_overdue", r.overdueLoans]].map(function (x) {
+        return '<div class="card"><div class="stat-num">' + x[1] + '</div><div class="stat-label">' + esc(t(x[0])) + "</div></div>";
+      }).join("") + '</div><div class="btn-row"><button class="btn" id="onePager">' + esc(t("report_onepage")) + "</button>" +
+      '<button class="btn secondary" id="exportSummaryCsv">' + esc(t("report_csv_summary")) + '</button></div>' +
+      '<div class="card"><h3>' + esc(t("report_app_licenses")) + "</h3>" +
+      r.appLicenses.map(function (a) {
+        return "<p><strong>" + esc(a.name) + "</strong> · " + esc(t("report_seats", { u: a.used, s: a.seats, p: a.pct })) +
+          '</p><div class="progress" aria-hidden="true"><div style="width:' + Math.min(a.pct, 100) + '%"></div></div>';
+      }).join("") + "</div>";
+    return "<h2>" + esc(t("reports_title")) + "</h2>" + centre +
       '<div class="btn-row"><button class="btn" id="exportCsv">' + esc(t("export_csv")) + "</button>" +
       '<button class="btn secondary" id="exportJson">' + esc(t("export_json")) + "</button>" +
       '<button class="btn secondary" id="resetDemo">' + esc(t("reset_demo")) + "</button></div>" +
@@ -294,10 +321,209 @@
       toggleRow("location", "set_location", t("set_location_hint"), prefs.location);
   }
 
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function deviceName(id) { var d = state.devices.find(function (x) { return x.id === id; }); return d ? d.name : id; }
+  function notifListHtml() {
+    var list = C.buildNotifications(state, todayStr());
+    if (!list.length) return "<p>" + esc(t("notif_empty")) + "</p>";
+    return list.map(function (n) {
+      var title = t(n.titleKey, { n: n.detail });
+      return '<div class="notif-item"><span class="badge ' + (n.level === "fail" ? "fail" : "warn") + '">' +
+        (n.level === "fail" ? "✕" : "!") + "</span><div><strong>" + esc(title) + "</strong>" +
+        (n.detail && n.type !== "cert" ? '<div class="hint" style="margin:0">' + esc(n.detail) + "</div>" : "") + "</div></div>";
+    }).join("");
+  }
+  function viewNotifications() {
+    return "<h2>" + esc(t("notif_title")) + '</h2><p class="hint">' + esc(t("notif_hint")) + '</p>' +
+      '<div class="card">' + notifListHtml() + "</div>" +
+      toggleRow("notifLow", "notif_low_stimulus", t("notif_low_hint"), prefs.notifLow) +
+      '<div class="card"><h3>' + esc(t("notif_quiet")) + '</h3><div class="toolbar">' +
+      '<label>' + esc(t("notif_quiet_start")) + ' <input type="number" id="quietStart" min="0" max="23" value="' + prefs.quietStart + '"></label>' +
+      '<label>' + esc(t("notif_quiet_end")) + ' <input type="number" id="quietEnd" min="0" max="23" value="' + prefs.quietEnd + '"></label>' +
+      '<button class="btn secondary" id="quietSave">' + esc(t("cert_save")) + "</button>" +
+      '<button class="btn secondary" id="snoozeToday">' + esc(t("notif_snooze_today")) + "</button></div></div>";
+  }
+  function viewOps() {
+    var overdue = C.overdueLoans(state.loans, todayStr());
+    var available = state.devices.filter(function (d) { return !C.activeLoanFor(state.loans, d.id) && !(d.asset && d.asset.retired); });
+    var loanForm = '<div class="field"><label for="loanDevice">' + esc(t("loan_device")) + '</label><select id="loanDevice">' +
+      available.map(function (d) { return '<option value="' + d.id + '">' + esc(d.name) + " (" + d.id + ")</option>"; }).join("") + "</select></div>" +
+      '<div class="field"><label for="loanBorrower">' + esc(t("loan_borrower")) + '</label><input type="text" id="loanBorrower" autocomplete="off"></div>' +
+      '<div class="field"><label for="loanDue">' + esc(t("loan_due")) + '</label><input type="date" id="loanDue"></div>' +
+      '<div class="field"><label for="loanQr">' + esc(t("loan_qr_label")) + '</label><input type="text" id="loanQr" autocomplete="off">' +
+      '<p class="hint">' + esc(t("loan_qr_note")) + '</p></div><div class="btn-row">' +
+      '<button class="btn secondary" id="loanQrBtn">' + esc(t("loan_qr_btn")) + "</button>" +
+      '<button class="btn" id="loanBorrowBtn">' + esc(t("loan_borrow_btn")) + '</button></div><p class="err" id="loanErr" aria-live="polite"></p>';
+    var active = state.loans.filter(function (l) { return !l.returned; });
+    var loanRows = active.map(function (l) {
+      var od = l.due < todayStr();
+      return "<tr><td><strong>" + esc(deviceName(l.deviceId)) + "</strong></td><td>" + esc(l.borrower) + "</td><td>" +
+        esc(l.due) + (od ? ' <span class="badge fail">! ' + esc(t("loan_overdue_title")) + "</span>" : "") + "</td>" +
+        '<td><input type="text" id="dmg-' + l.id + '" placeholder="' + esc(t("loan_damage")) + '" aria-label="' + esc(t("loan_damage")) + '"></td>' +
+        '<td><button class="btn small" data-return-loan="' + l.id + '">' + esc(t("loan_return_btn")) + "</button></td></tr>";
+    }).join("");
+    var history = state.loans.filter(function (l) { return l.returned; }).map(function (l) {
+      return "<li><strong>" + esc(deviceName(l.deviceId)) + "</strong> · " + esc(l.borrower) + " · " + esc(t("loan_returned")) +
+        (l.damage ? " · " + esc(t("loan_damage_label")) + ": " + esc(l.damage) : "") + "</li>";
+    }).join("");
+    var assetRows = state.devices.map(function (d) {
+      var w = C.warrantyStatus(d, todayStr());
+      var a = d.asset || {};
+      return "<tr><td><strong>" + esc(d.name) + '</strong><div class="device-sub">' + esc(a.serial || "") + "</div></td><td>" +
+        esc(a.purchase || "—") + "</td><td>" + esc(a.warranty || "—") + ' <span class="badge ' +
+        (w.state === "ok" ? "ok" : w.state === "none" ? "neutral" : "warn") + '">' + esc(t("warranty_" + w.state)) + "</span></td><td>" +
+        (a.retired ? '<span class="badge neutral">' + esc(t("asset_retired")) + "</span>"
+          : '<button class="btn small secondary" data-label="' + d.id + '">' + esc(t("label_btn")) + "</button> " +
+            '<button class="btn small secondary" data-retire="' + d.id + '">' + esc(t("asset_retire_btn")) + "</button>") + "</td></tr>";
+    }).join("");
+    var repairs = state.repairs.map(function (r) {
+      return "<li><strong>" + esc(deviceName(r.deviceId)) + "</strong> · " + esc(r.date) + " · " + esc(t(r.noteKey)) +
+        " · " + esc(t(r.status === "done" ? "repair_done" : "repair_in_progress")) + "</li>";
+    }).join("");
+    var now = new Date();
+    var hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    var schedRows = state.schedules.map(function (sc) {
+      var activeNow = C.scheduleActiveAt(sc, now.getDay(), hhmm);
+      return '<div class="toggle-row"><div><strong>' + esc(t(sc.nameKey)) + "</strong>" +
+        '<div class="desc">' + esc(t("sched_days")) + ": " + sc.days.map(function (d) { return esc(t("day_" + d)); }).join(" ") +
+        " · " + esc(sc.start) + "–" + esc(sc.end) + " · " + esc(groupName(sc.groupId)) + " · " +
+        esc(activeNow ? t("sched_active_now") : t("sched_inactive")) + "</div></div>" +
+        '<button class="btn secondary" data-schedule="' + sc.id + '" aria-pressed="' + sc.enabled + '">' +
+        esc(sc.enabled ? t("on") : t("off")) + "</button></div>";
+    }).join("");
+    return "<h2>" + esc(t("ops_title")) + '</h2><p class="hint">' + esc(t("ops_hint")) + "</p>" +
+      '<details class="group-box" open><summary>' + esc(t("loan_title")) + '</summary><p class="hint">' + esc(t("loan_hint")) + "</p>" + loanForm +
+      "<h3>" + esc(t("loan_active")) + " (" + active.length + ")</h3>" +
+      (active.length ? '<div class="tablewrap"><table><thead><tr><th scope="col">' + esc(t("loan_device")) + '</th><th scope="col">' +
+        esc(t("loan_borrower")) + '</th><th scope="col">' + esc(t("loan_due")) + '</th><th scope="col">' + esc(t("loan_damage_label")) +
+        '</th><th scope="col">' + esc(t("col_actions")) + "</th></tr></thead><tbody>" + loanRows + "</tbody></table></div>" : "<p>—</p>") +
+      "<h3>" + esc(t("loan_overdue_title")) + "</h3>" +
+      (overdue.length ? "<ul>" + overdue.map(function (l) { return "<li><strong>" + esc(deviceName(l.deviceId)) + "</strong> · " + esc(l.borrower) + " · " + esc(l.due) + "</li>"; }).join("") + "</ul>"
+        : "<p>" + esc(t("loan_overdue_none")) + "</p>") +
+      (history ? "<h3>" + esc(t("loan_returned")) + "</h3><ul>" + history + "</ul>" : "") + "</details>" +
+      '<details class="group-box"><summary>' + esc(t("asset_title")) + '</summary><p class="hint">' + esc(t("asset_hint")) + "</p>" +
+      '<div class="tablewrap"><table><thead><tr><th scope="col">' + esc(t("loan_device")) + '</th><th scope="col">' + esc(t("asset_purchase")) +
+      '</th><th scope="col">' + esc(t("asset_warranty")) + '</th><th scope="col">' + esc(t("col_actions")) + "</th></tr></thead><tbody>" +
+      assetRows + "</tbody></table></div><h3>" + esc(t("repair_title")) + "</h3><ul>" + repairs + "</ul></details>" +
+      '<details class="group-box"><summary>' + esc(t("sched_title")) + '</summary><p class="hint">' + esc(t("sched_hint")) + "</p>" + schedRows + "</details>";
+  }
+  function viewScenarios() {
+    function card(titleKey, descKey, extra) {
+      return '<div class="card"><h3>' + esc(t(titleKey)) + "</h3><p>" + esc(t(descKey)) + "</p>" + (extra || "") + "</div>";
+    }
+    var support = (state.supportAccess || []).map(function (r) {
+      return "<p><strong>" + esc(r.tenant) + "</strong> · " + esc(t(r.status === "approved" ? "support_approved" : "support_pending")) +
+        (r.status !== "approved" ? ' <button class="btn small" data-support-approve="' + r.id + '">' + esc(t("support_approve_btn")) + "</button>" : "") + "</p>";
+    }).join("");
+    var quotas = (state.tenants || []).map(function (tn) {
+      var used = tn.id === "tenant-demo" ? state.devices.length : 0;
+      var pct = tn.quota ? Math.round(used / tn.quota * 100) : 0;
+      return "<p><strong>" + esc(t(tn.nameKey)) + "</strong> · " + esc(t(tn.planKey || "plan_standard")) + " · " +
+        esc(t("tenant_used", { n: used, q: tn.quota })) + '</p><div class="progress" aria-hidden="true"><div style="width:' + pct + '%"></div></div>';
+    }).join("");
+    return "<h2>" + esc(t("scen_title")) + '</h2><p class="hint">' + esc(t("scen_hint")) + "</p>" + scenarioBar() +
+      "<h3>" + esc(t("sc_school")) + '</h3><div class="cards">' +
+      card("school_shared", "school_shared_desc") + card("school_webfilter", "school_webfilter_desc") +
+      card("school_screentime", "school_screentime_desc") +
+      card("school_parent_sheet", "school_parent_desc", '<button class="btn secondary" id="parentSheet">' + esc(t("report_onepage")) + "</button>") + "</div>" +
+      "<h3>" + esc(t("sc_company")) + '</h3><div class="cards">' +
+      card("company_templates", "company_templates_desc") +
+      card("company_offboard", "company_offboard_desc", [1,2,3,4].map(function (i) {
+        return '<label class="checkline"><input type="checkbox"><span>' + esc(t("offboard_" + i)) + "</span></label>";
+      }).join("")) +
+      card("company_byod_dash", "company_byod_desc") + "</div>" +
+      "<h3>" + esc(t("sc_ngo")) + '</h3><div class="cards">' +
+      card("ngo_worship", "ngo_worship_desc") + card("ngo_kiosk_sched", "ngo_kiosk_desc") +
+      card("ngo_handover", "ngo_handover_desc") + "</div>" +
+      "<h3>" + esc(t("sc_saas")) + '</h3><div class="cards">' +
+      card("saas_wizard", "saas_wizard_desc") +
+      card("saas_quota", "tenant_hint", quotas) +
+      card("saas_support", "saas_support_desc",
+        (support || "<p>" + esc(t("support_none")) + "</p>") +
+        '<div class="btn-row"><button class="btn secondary" id="supportRequest">' + esc(t("support_request_btn")) + "</button></div>") + "</div>";
+  }
+  function viewPilot() {
+    return "<h2>" + esc(t("pilot_title")) + '</h2><p class="hint">' + esc(t("pilot_hint")) + '</p><div class="cards">' +
+      C.PILOT_ITEMS.map(function (item) {
+        return '<div class="card"><h3>' + esc(t(item.nameKey)) + '</h3><p><span class="badge warn">! ' +
+          esc(t("pilot_status_pending")) + "</span></p><p>" + esc(t(item.needKey)) + "</p></div>";
+      }).join("") + '</div><div class="card" style="margin-top:.8rem"><h3>' + esc(t("never_title")) +
+      "</h3><p>" + esc(t("never_body")) + "</p></div>";
+  }
+  function openInfoModal(title, bodyHtml, printBtn) {
+    var root = document.getElementById("modalRoot");
+    root.innerHTML = '<div class="modal-back"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      "<h3>" + esc(title) + "</h3>" + bodyHtml +
+      '<div class="btn-row">' + (printBtn ? '<button class="btn" id="modalPrint">' + esc(printBtn) + "</button>" : "") +
+      '<button class="btn secondary" id="modalClose">' + esc(t("close_btn")) + "</button></div></div></div>";
+    document.getElementById("modalClose").addEventListener("click", function () { root.innerHTML = ""; });
+    var pb = document.getElementById("modalPrint");
+    if (pb) pb.addEventListener("click", function () { window.print(); });
+    document.getElementById("modalClose").focus();
+  }
+  function openDeviceDetail(device) {
+    var events = C.deviceTimeline(state, device.id);
+    var a = device.asset || {};
+    var body = "<p><strong>" + esc(device.model) + "</strong> · " + esc(device.os) + " · " + esc(groupName(device.groupId)) + "</p>" +
+      "<p>" + esc(t("asset_serial")) + ": " + esc(a.serial || "—") + " · " + esc(t("asset_purchase")) + ": " + esc(a.purchase || "—") +
+      " · " + esc(t("asset_warranty")) + ": " + esc(a.warranty || "—") + "</p>" +
+      "<h4>" + esc(t("timeline_title")) + '</h4><ul class="timeline">' +
+      (events.length ? events.map(function (e) {
+        return "<li><time>" + esc(new Date(e.time).toLocaleString(prefs.lang)) + "</time><strong>" +
+          esc(t("tl_kind_" + e.kind)) + "</strong> — " + esc(t(e.detailKey)) + "</li>";
+      }).join("") : "<li>—</li>") + "</ul>";
+    openInfoModal(t("detail_title") + " · " + device.name, body, "");
+  }
+  function openPolicyPreview(pid, gid) {
+    var prev = C.policyPreview(state, pid, gid);
+    if (!prev) return;
+    var body = "<p><strong>" + esc(t(prev.policy.nameKey)) + "</strong> → " + esc(groupName(gid)) + "</p>" +
+      "<p>" + esc(t("policy_preview_affected", { n: prev.affected.length })) + ": " +
+      esc(prev.affected.map(function (d) { return d.name; }).join(", ") || "—") + "</p>" +
+      "<h4>" + esc(t("policy_preview_conflicts")) + "</h4>" +
+      (prev.conflicts.length ? "<ul>" + prev.conflicts.map(function (c) {
+        return "<li>" + (c.deviceName ? "<strong>" + esc(c.deviceName) + "</strong> · " : "") + esc(t("conflict_" + c.kind)) + "</li>";
+      }).join("") + "</ul>" : "<p>" + esc(t("policy_preview_none")) + "</p>") +
+      (prev.blocking ? '<p class="err">' + esc(t("policy_preview_blocking", { n: prev.blocking })) + "</p>" : "") +
+      '<div class="btn-row"><button class="btn" id="policyConfirm">' + esc(t("policy_preview_confirm")) + "</button></div>";
+    openInfoModal(t("policy_preview_title"), body, "");
+    document.getElementById("policyConfirm").addEventListener("click", function () {
+      var g = state.groups.find(function (x) { return x.id === gid; });
+      g.policyId = pid; audit("act_apply_policy", policyName(pid) + " → " + groupName(gid));
+      document.getElementById("modalRoot").innerHTML = "";
+      toast(t("policy_applied")); render();
+    });
+  }
+  var popupShown = false;
+  function maybePopup() {
+    if (popupShown) return;
+    var list = C.buildNotifications(state, todayStr());
+    var ok = C.shouldPopup(list, { lowStimulus: prefs.notifLow, snoozedDate: prefs.snoozeDate,
+      today: todayStr(), hour: new Date().getHours(), quietStart: prefs.quietStart, quietEnd: prefs.quietEnd });
+    if (!ok) return;
+    popupShown = true;
+    var root = document.getElementById("modalRoot");
+    root.innerHTML = '<div class="modal-back"><div class="modal" role="alertdialog" aria-modal="true" aria-label="' + esc(t("notif_title")) + '">' +
+      "<h3>" + esc(t("notif_popup_title", { n: list.length })) + "</h3>" + notifListHtml() +
+      '<div class="btn-row"><button class="btn" id="popupView">' + esc(t("notif_view")) + "</button>" +
+      '<button class="btn secondary" id="popupSnooze">' + esc(t("notif_snooze_today")) + "</button>" +
+      '<button class="btn secondary" id="popupClose">' + esc(t("close_btn")) + "</button></div></div></div>";
+    document.getElementById("popupView").addEventListener("click", function () { root.innerHTML = ""; view = "notifications"; render(); });
+    document.getElementById("popupSnooze").addEventListener("click", function () { prefs.snoozeDate = todayStr(); savePrefs(); root.innerHTML = ""; });
+    document.getElementById("popupClose").addEventListener("click", function () { root.innerHTML = ""; });
+  }
+  function updateBell() {
+    var n = C.buildNotifications(state, todayStr()).length;
+    var badge = document.getElementById("bellBadge");
+    badge.textContent = n; badge.hidden = n === 0;
+    document.getElementById("bellBtn").setAttribute("aria-label", t("bell_label", { n: n }));
+  }
+
   var RENDERERS = {
-    dashboard: viewDashboard, devices: viewDevices, groups: viewGroups, policies: viewPolicies,
-    apps: viewApps, enroll: viewEnroll, compliance: viewCompliance, commands: viewCommands,
-    audit: viewAudit, reports: viewReports
+    dashboard: viewDashboard, devices: viewDevices, ops: viewOps, groups: viewGroups, policies: viewPolicies,
+    apps: viewApps, scenarios: viewScenarios, enroll: viewEnroll, compliance: viewCompliance, commands: viewCommands,
+    audit: viewAudit, reports: viewReports, pilot: viewPilot, notifications: viewNotifications
   };
 
   function download(name, content, type) {
@@ -362,9 +588,7 @@
       b.addEventListener("click", function () {
         var pid = b.dataset.applyPolicy;
         var gid = document.getElementById("pol-" + pid).value;
-        var g = state.groups.find(function (x) { return x.id === gid; });
-        g.policyId = pid; audit("act_apply_policy", policyName(pid) + " → " + groupName(gid));
-        toast(t("policy_applied")); render();
+        openPolicyPreview(pid, gid);
       });
     });
     document.querySelectorAll("[data-assign-app]").forEach(function (b) {
@@ -421,8 +645,107 @@
         if (k === "contrast") prefs.contrast = prefs.contrast === "high" ? "normal" : "high";
         if (k === "motion") prefs.motion = prefs.motion === "reduce" ? "normal" : "reduce";
         if (k === "location") prefs.location = !prefs.location;
+        if (k === "notifLow") prefs.notifLow = !prefs.notifLow;
         savePrefs(); render();
       });
+    });
+
+    document.querySelectorAll("[data-detail]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        openDeviceDetail(state.devices.find(function (d) { return d.id === b.dataset.detail; }));
+      });
+    });
+    var qrBtn = document.getElementById("loanQrBtn");
+    if (qrBtn) qrBtn.addEventListener("click", function () {
+      var code = document.getElementById("loanQr").value.trim();
+      var sel = document.getElementById("loanDevice");
+      var found = Array.prototype.some.call(sel.options, function (o) { return o.value === code; });
+      if (found) { sel.value = code; document.getElementById("loanErr").textContent = ""; }
+      else document.getElementById("loanErr").textContent = t("loan_err_qr");
+    });
+    var borrowBtn = document.getElementById("loanBorrowBtn");
+    if (borrowBtn) borrowBtn.addEventListener("click", function () {
+      var res = C.borrowDevice(state, { deviceId: document.getElementById("loanDevice").value,
+        borrower: document.getElementById("loanBorrower").value, due: document.getElementById("loanDue").value });
+      if (!res.ok) {
+        document.getElementById("loanErr").textContent =
+          res.reason === "no_borrower" ? t("loan_err_borrower") :
+          res.reason === "no_due" ? t("loan_err_due") : t("loan_err_onloan");
+        return;
+      }
+      audit("act_borrow", deviceName(res.loan.deviceId) + " → " + res.loan.borrower);
+      toast(t("loan_ok")); render();
+    });
+    document.querySelectorAll("[data-return-loan]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var dmg = document.getElementById("dmg-" + b.dataset.returnLoan);
+        var res = C.returnDevice(state, b.dataset.returnLoan, dmg ? dmg.value : "");
+        if (res.ok) { audit("act_return", deviceName(res.loan.deviceId)); toast(t("loan_return_ok")); render(); }
+      });
+    });
+    document.querySelectorAll("[data-retire]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = state.devices.find(function (x) { return x.id === b.dataset.retire; });
+        d.asset.retired = true; audit("act_retire", d.name); toast(t("asset_retire_ok")); render();
+      });
+    });
+    document.querySelectorAll("[data-label]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = state.devices.find(function (x) { return x.id === b.dataset.label; });
+        openInfoModal(t("label_title"),
+          '<div class="label-card"><div class="big">' + esc(d.name) + "</div><p>" + esc(d.model) + "</p><p>" +
+          esc(t("asset_serial")) + ": " + esc(d.asset.serial) + "</p><p>" + esc(groupName(d.groupId)) +
+          '</p></div><p class="hint">' + esc(t("label_note")) + "</p>", t("label_print"));
+      });
+    });
+    document.querySelectorAll("[data-schedule]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var sc = state.schedules.find(function (x) { return x.id === b.dataset.schedule; });
+        sc.enabled = !sc.enabled; audit("act_schedule_toggle", t(sc.nameKey)); render();
+      });
+    });
+    var quietSave = document.getElementById("quietSave");
+    if (quietSave) quietSave.addEventListener("click", function () {
+      prefs.quietStart = Math.min(23, Math.max(0, parseInt(document.getElementById("quietStart").value, 10) || 0));
+      prefs.quietEnd = Math.min(23, Math.max(0, parseInt(document.getElementById("quietEnd").value, 10) || 0));
+      savePrefs(); toast(t("cert_saved")); render();
+    });
+    var snooze = document.getElementById("snoozeToday");
+    if (snooze) snooze.addEventListener("click", function () { prefs.snoozeDate = todayStr(); savePrefs(); toast(t("notif_snooze_today")); });
+    var parentSheet = document.getElementById("parentSheet");
+    if (parentSheet) parentSheet.addEventListener("click", function () {
+      openInfoModal(t("school_parent_sheet"), "<p>" + esc(t("school_parent_body")) + "</p>", t("report_print"));
+    });
+    var supportReq = document.getElementById("supportRequest");
+    if (supportReq) supportReq.addEventListener("click", function () {
+      state.supportAccess.push({ id: "sup" + Date.now(), tenant: t("tenant_demo"), status: "pending" });
+      audit("act_support_request", t("tenant_demo")); render();
+    });
+    document.querySelectorAll("[data-support-approve]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var r = state.supportAccess.find(function (x) { return x.id === b.dataset.supportApprove; });
+        r.status = "approved"; audit("act_support_approve", r.tenant); render();
+      });
+    });
+    var onePager = document.getElementById("onePager");
+    if (onePager) onePager.addEventListener("click", function () {
+      var r = C.reportSummary(state);
+      openInfoModal(t("report_onepage"),
+        "<p><strong>" + esc(t("appName")) + "</strong> · " + esc(todayStr()) + "</p><ul>" +
+        "<li>" + esc(t("stat_total")) + ": " + r.total + "</li>" +
+        "<li>" + esc(t("report_compliance_rate")) + ": " + r.complianceRate + "%</li>" +
+        "<li>" + esc(t("report_offline")) + ": " + r.offline + "</li>" +
+        "<li>" + esc(t("report_on_loan")) + ": " + r.onLoan + " · " + esc(t("report_overdue")) + ": " + r.overdueLoans + "</li></ul>" +
+        "<p class='hint'>" + esc(t("demoBanner")) + "</p>", t("report_print"));
+    });
+    var sumCsv = document.getElementById("exportSummaryCsv");
+    if (sumCsv) sumCsv.addEventListener("click", function () {
+      var r = C.reportSummary(state);
+      var lines = [[t("stat_total"), r.total], [t("report_compliance_rate"), r.complianceRate + "%"],
+        [t("report_offline"), r.offline], [t("report_on_loan"), r.onLoan], [t("report_overdue"), r.overdueLoans]]
+        .map(function (x) { return C.csvEscape(x[0]) + "," + C.csvEscape(x[1]); }).join("\n") + "\n";
+      download("fleetmate-summary.csv", "\uFEFF" + lines, "text/csv;charset=utf-8");
+      audit("act_export", "Summary CSV");
     });
   }
 
@@ -430,13 +753,14 @@
     applyPrefs(); renderTabs();
     document.getElementById("main").innerHTML =
       '<section class="view active" aria-label="' + esc(t("nav_" + view)) + '">' + RENDERERS[view]() + "</section>";
-    bindView();
+    bindView(); updateBell(); maybePopup();
     if (location.hash === "#test-overflow") {
       var overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
       document.title = "OVERFLOW:" + (overflow ? "YES" : "NO") + ":" + document.documentElement.scrollWidth + "x" + window.innerWidth;
     }
   }
 
+  document.getElementById("bellBtn").addEventListener("click", function () { view = "notifications"; render(); });
   document.getElementById("langSelect").addEventListener("change", function (e) {
     prefs.lang = e.target.value; savePrefs(); render();
   });
